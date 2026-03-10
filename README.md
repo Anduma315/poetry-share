@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Poetry share
 
-## Getting Started
+Simple poetry sharing app: **Next.js**, **Tailwind CSS**, **InstantDB** (magic-code auth + realtime data). Deploys cleanly to **Vercel**.
 
-First, run the development server:
+## Features
+
+- Sign up / sign in with **magic code** (email + verification code)
+- Logged-in users **post a poem** (title + body)
+- **Home page** lists all poems from all users, **newest first**
+
+## Local setup
+
+```bash
+cd poetry-share
+npm install
+```
+
+Create `.env.local` (already gitignored):
+
+```env
+NEXT_PUBLIC_INSTANT_APP_ID=62f36c59-2c9f-4f40-820a-a6376a125c28
+```
+
+Push schema and permissions to your Instant app (requires [Instant CLI](https://www.instantdb.com/docs/cli) login):
+
+```bash
+npx instant-cli@latest login
+npx instant-cli@latest push schema
+npx instant-cli@latest push perms
+```
+
+If `push perms` fails on the poem `create` rule, relax `instant.perms.ts` to `create: "auth.id != null"` until you confirm the correct `data.ref(...)` for your link shape.
+
+Run dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Push this repo to GitHub (or connect your Vercel account to the folder).
+2. In [Vercel](https://vercel.com): **New Project** → import the repo.
+3. **Framework Preset**: Next.js (auto-detected).
+4. **Environment variables**: add  
+   `NEXT_PUBLIC_INSTANT_APP_ID` = `62f36c59-2c9f-4f40-820a-a6376a125c28`
+5. Deploy. Build command is `next build`; no extra `vercel.json` required.
 
-## Learn More
+Ensure magic-code email is enabled for your Instant app in the [Instant dashboard](https://instantdb.com/dash) so `sendMagicCode` works in production.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| File | Purpose |
+|------|--------|
+| `lib/db.ts` | InstantDB client (`init` + schema) |
+| `instant.schema.ts` | `poems`, `profiles`, links to `$users` |
+| `instant.perms.ts` | Public poem read; create/update/delete as author |
+| `app/page.tsx` | Magic login, feed, post form |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## License
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Private / your use.
